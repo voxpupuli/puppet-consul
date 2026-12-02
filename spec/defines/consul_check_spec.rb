@@ -21,6 +21,21 @@ describe 'consul::check' do
         }
       end
 
+      describe 'with config_format => hcl' do
+        let(:pre_condition) do
+          'class { "consul": config_format => "hcl" }'
+        end
+        let(:params) { { 'ttl' => '30s' } }
+
+        it {
+          is_expected.to contain_file('/etc/consul/check_my_check.hcl')
+            .with_content(%r{^check \{$})
+            .with_content(%r{^  id += "my_check"$})
+            .with_content(%r{^  ttl += "30s"$})
+          is_expected.not_to contain_file('/etc/consul/check_my_check.json')
+        }
+      end
+
       describe 'with script' do
         let(:params) do
           {

@@ -112,12 +112,17 @@ define consul::watch (
     watches => [$merged_hash.filter |$key, $val| { $val =~ NotUndef }],
   }
 
-  file { "${consul::config_dir}/watch_${id}.json":
+  file { "${consul::config_dir}/watch_${id}.${consul::config_format}":
     ensure  => $ensure,
     owner   => $consul::user_real,
     group   => $consul::group_real,
     mode    => $consul::config_mode,
-    content => consul::sorted_json($watch_hash, $consul::pretty_config, $consul::pretty_config_indent),
+    content => consul::render_config(
+      $watch_hash,
+      $consul::config_format,
+      $consul::pretty_config,
+      $consul::pretty_config_indent,
+    ),
     notify  => Class['consul::reload_service'],
   }
 }
