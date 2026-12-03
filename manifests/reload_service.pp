@@ -15,7 +15,7 @@ class consul::reload_service {
         'docker' => 'docker exec -e CONSUL_HTTP_SSL_VERIFY=true consul consul reload',
         default  => 'consul reload',
       }
-      $command = $consul::acl_api_token ? {
+      $command = $consul::acl_api_token_real ? {
         ''      => "${command_prefix} ${consul::cli_options}",
         default => Sensitive("${command_prefix} ${consul::cli_options}"),
       }

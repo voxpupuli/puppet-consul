@@ -61,8 +61,8 @@ class consul::run_service {
   }
 
   if $consul::join_wan {
-    $join_command = $consul::acl_api_token ? { '' => $wan_command, default => Sensitive($wan_command) }
-    $join_unless = $consul::acl_api_token ? { '' => $wan_unless, default => Sensitive($wan_unless) }
+    $join_command = $consul::acl_api_token_real ? { '' => $wan_command, default => Sensitive($wan_command) }
+    $join_unless = $consul::acl_api_token_real ? { '' => $wan_unless, default => Sensitive($wan_unless) }
     exec { 'join consul wan':
       cwd         => $consul::config_dir,
       path        => [$consul::bin_dir,'/bin','/usr/bin'],
