@@ -68,12 +68,17 @@ define consul::check (
   consul::validate_checks($check_hash[check])
 
   $escaped_id = regsubst($id,'\/','_','G')
-  file { "${consul::config_dir}/check_${escaped_id}.json":
+  file { "${consul::config_dir}/check_${escaped_id}.${consul::config_format}":
     ensure  => $ensure,
     owner   => $consul::user_real,
     group   => $consul::group_real,
     mode    => $consul::config_mode,
-    content => consul::sorted_json($check_hash, $consul::pretty_config, $consul::pretty_config_indent),
+    content => consul::render_config(
+      $check_hash,
+      $consul::config_format,
+      $consul::pretty_config,
+      $consul::pretty_config_indent,
+    ),
     notify  => Class['consul::reload_service'],
   }
 }

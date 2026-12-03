@@ -1,7 +1,7 @@
 #
 # @summary This class is called from consul::init to install the config file.
 #
-# @param config_hash Hash for Consul to be deployed as JSON
+# @param config_hash Hash for Consul to be deployed as JSON or HCL
 # @param purge If set will make puppet remove stale config files.
 # @param enable_beta_ui Should the UI be enabled
 # @param allow_binding_to_root_ports Should binding to specified ports be allowed
@@ -99,6 +99,11 @@ class consul::config (
     owner   => $consul::config_owner_real,
     group   => $consul::group_real,
     mode    => $consul::config_mode,
-    content => Sensitive(consul::sorted_json($config_hash, $consul::pretty_config, $consul::pretty_config_indent)),
+    content => consul::render_config(
+      Sensitive($config_hash),
+      $consul::config_format,
+      $consul::pretty_config,
+      $consul::pretty_config_indent,
+    ),
   }
 }

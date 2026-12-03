@@ -60,7 +60,8 @@ new versions of consul. Pin to the version that works for your setup!
   - If installing on windows, you *must* install the `puppetlabs/powershell` module.
 - Optionally installs a user to run it under
   - *NOTE:* users enabling this and just starting with Consul should consider setting `manage_user_home_location` to `true`. It defaults to false for backwards compatibility.
-- Installs a configuration file (/etc/consul/config.json)
+- Installs a configuration file (/etc/consul/config.json, or config.hcl when `config_format => 'hcl'`)
+  - *NOTE:* the [`avitacco/hcl`](https://forge.puppet.com/modules/avitacco/hcl) module is only required when `config_format` is set to `hcl`.
 - Manages the consul service via upstart, sysv, systemd, or nssm.
 - Optionally installs the Web UI
 

@@ -22,6 +22,30 @@ describe 'consul::service' do
         }
       end
 
+      describe 'with config_format => hcl' do
+        let(:pre_condition) do
+          'class { "consul": config_format => "hcl" }'
+        end
+        let(:params) do
+          {
+            port: 5,
+            meta: { 'env' => 'prod' },
+            checks: [{ 'name' => 'web', 'http' => 'http://localhost:5', 'interval' => '10s', 'header' => { 'Host' => ['example.com'] } }],
+          }
+        end
+
+        it {
+          is_expected.to contain_file('/etc/consul/service_my_service.hcl')
+            .with_content(%r{^service \{$})
+            .with_content(%r{^  id += "my_service"$})
+            .with_content(%r{^  port += 5$})
+            .with_content(%r{^  meta += \{\n    env = "prod"\n  \}$})
+            .with_content(%r{^  checks += \[\{$})
+            .with_content(%r{^    header += \{\n      Host = \["example\.com"\]\n    \}$})
+          is_expected.not_to contain_file('/etc/consul/service_my_service.json')
+        }
+      end
+
       describe 'with no args ( consul version not less than 1.1.0 )' do
         let(:pre_condition) do
           'class { "consul": version => "1.1.0" }'

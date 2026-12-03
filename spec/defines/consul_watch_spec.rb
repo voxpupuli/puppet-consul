@@ -25,6 +25,28 @@ describe 'consul::watch' do
         end
       end
 
+      describe 'with config_format => hcl' do
+        let(:pre_condition) do
+          'class { "consul": config_format => "hcl" }'
+        end
+        let(:params) do
+          {
+            'type' => 'key',
+            'key' => 'foo/bar',
+            'args' => ['/bin/handler', '-v'],
+          }
+        end
+
+        it {
+          is_expected.to contain_file('/etc/consul/watch_my_watch.hcl')
+            .with_content(%r{^watches = \[\{$})
+            .with_content(%r{^  type += "key"$})
+            .with_content(%r{^  key += "foo/bar"$})
+            .with_content(%r{^  args += \["/bin/handler", "-v"\]$})
+          is_expected.not_to contain_file('/etc/consul/watch_my_watch.json')
+        }
+      end
+
       describe 'with no args' do
         let(:params) { {} }
 

@@ -22,6 +22,41 @@ describe 'consul' do
         it { is_expected.to contain_file('/etc/consul').with(purge: true, recurse: true) }
       end
 
+      context 'with the default config_format' do
+        it { is_expected.to contain_file('consul config').with_path('/etc/consul/config.json') }
+      end
+
+      context 'with config_format => hcl' do
+        let(:params) do
+          {
+            config_format: 'hcl',
+            config_hash: {
+              'datacenter' => 'dc1',
+              'node_meta' => { 'rack' => 'r1' },
+              'ports' => { 'http' => -1, 'https' => 8501 },
+              'retry_join' => ['10.0.0.1', '10.0.0.2'],
+            },
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it {
+          is_expected.to contain_file('consul config')
+            .with_path('/etc/consul/config.hcl')
+            .with_content(sensitive(%r{^datacenter += "dc1"$}))
+            .with_content(sensitive(%r{^retry_join += \["10\.0\.0\.1", "10\.0\.0\.2"\]$}))
+            .with_content(sensitive(%r{^node_meta += \{\n  rack = "r1"\n\}$}))
+            .with_content(sensitive(%r{^ports \{\n  http += -1\n  https = 8501\n\}$}))
+        }
+      end
+
+      context 'with config_format => hcl and an explicit config_name' do
+        let(:params) { { config_format: 'hcl', config_name: 'agent.hcl' } }
+
+        it { is_expected.to contain_file('consul config').with_path('/etc/consul/agent.hcl') }
+      end
+
       context 'When disable config purging' do
         let(:params) do
           {

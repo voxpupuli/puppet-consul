@@ -104,12 +104,17 @@ define consul::service (
   }
 
   $escaped_id = regsubst($id,'\/','_','G')
-  file { "${consul::config_dir}/service_${escaped_id}.json":
+  file { "${consul::config_dir}/service_${escaped_id}.${consul::config_format}":
     ensure  => $ensure,
     owner   => $consul::user_real,
     group   => $consul::group_real,
     mode    => $consul::config_mode,
-    content => consul::sorted_json($service_hash, $consul::pretty_config, $consul::pretty_config_indent),
+    content => consul::render_config(
+      $service_hash,
+      $consul::config_format,
+      $consul::pretty_config,
+      $consul::pretty_config_indent,
+    ),
     notify  => Class['consul::reload_service'],
   }
 }
