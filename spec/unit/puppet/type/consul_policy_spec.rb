@@ -269,4 +269,11 @@ describe Puppet::Type.type(:consul_policy) do
       expect(@policy[:port]).to eq(8500)
     end
   end
+
+  it 'does not warn when acl_api_token is Sensitive' do
+    resource = Puppet::Type.type(:consul_policy).new(name: 'testing', acl_api_token: 'secret')
+    allow(resource).to receive(:warning)
+    resource.set_sensitive_parameters([:acl_api_token])
+    expect(resource).not_to have_received(:warning)
+  end
 end

@@ -12,7 +12,7 @@
 # @param acl_api_ca_path OpenSSL hashed CA directory for HTTPS API providers and CLI commands.
 # @param acl_api_client_cert PEM client certificate and optional intermediate chain for mutual TLS.
 # @param acl_api_client_key Unencrypted PEM private key for acl_api_client_cert.
-# @param acl_api_token Global token of ACL API, will be merged with consul_token resources
+# @param acl_api_token Global token of ACL API, will be merged with consul_token resources. May be Sensitive.
 # @param arch Architecture of consul binary to download
 # @param archive_path Path used when installing consul via the url
 # @param bin_dir Directory to create the symlink to the consul binary in.
@@ -111,7 +111,7 @@ class consul (
   Enum['http', 'https']                  $acl_api_protocol            = 'http',
   Integer[1, 65535]                     $acl_api_port                = 8500,
   Integer[1]                            $acl_api_tries               = 3,
-  String[0]                             $acl_api_token               = '', # lint:ignore:params_empty_string_assignment
+  Variant[String[0], Sensitive[String[0]]] $acl_api_token            = '', # lint:ignore:params_empty_string_assignment
   Optional[Stdlib::Absolutepath]        $acl_api_ca_file             = undef,
   Optional[Stdlib::Absolutepath]        $acl_api_ca_path             = undef,
   Optional[Stdlib::Absolutepath]        $acl_api_client_cert         = undef,
@@ -175,6 +175,11 @@ class consul (
     $download_url,
     "${download_url_base}${version}/${package_name}_${version}_${os}_${arch}.${download_extension}",
   )
+
+  $acl_api_token_real = $acl_api_token ? {
+    Sensitive => $acl_api_token.unwrap,
+    default   => $acl_api_token
+  }
 
   $_config_hash = $config_hash ? {
     Sensitive => $config_hash.unwrap,
@@ -263,7 +268,7 @@ class consul (
   } else {
     []
   }
-  $cli_token_args = $acl_api_token ? { '' => [], default => ["-token=${acl_api_token}"] }
+  $cli_token_args = $acl_api_token_real ? { '' => [], default => ["-token=${acl_api_token_real}"] }
   $cli_options = shellquote(["-http-addr=${cli_address}"] + $cli_tls_args + $cli_token_args)
 
   if $services {

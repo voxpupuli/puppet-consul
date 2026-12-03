@@ -29,6 +29,13 @@ Puppet::Type.newtype(:consul_acl) do
     defaultto 'anonymous'
   end
 
+  # acl_api_token is a parameter, so it never appears in diffs or reports.
+  # Drop it from the sensitive list to avoid the "Unable to mark as sensitive" warning.
+  def set_sensitive_parameters(sensitive_parameters) # rubocop:disable Naming/AccessorMethodName
+    sensitive_parameters.delete(:acl_api_token)
+    super
+  end
+
   newproperty(:rules) do
     desc 'hash of ACL rules for this token'
     defaultto {}

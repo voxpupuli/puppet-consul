@@ -226,9 +226,9 @@ Default value: `undef`
 
 ##### <a name="-consul--acl_api_token"></a>`acl_api_token`
 
-Data type: `String[0]`
+Data type: `Variant[String[0], Sensitive[String[0]]]`
 
-Global token of ACL API, will be merged with consul_token resources
+Global token of ACL API, will be merged with consul_token resources. May be Sensitive.
 
 Default value: `''`
 

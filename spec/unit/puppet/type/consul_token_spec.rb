@@ -68,4 +68,17 @@ describe Puppet::Type.type(:consul_token) do
       expect(@token[:port]).to eq(8500)
     end
   end
+
+  it 'does not warn when acl_api_token is Sensitive' do
+    resource = Puppet::Type.type(:consul_token).new(name: 'testing', acl_api_token: 'secret')
+    allow(resource).to receive(:warning)
+    resource.set_sensitive_parameters([:acl_api_token])
+    expect(resource).not_to have_received(:warning)
+  end
+
+  it 'still marks properties as sensitive' do
+    resource = Puppet::Type.type(:consul_token).new(name: 'testing', acl_api_token: 'secret', secret_id: 'abc')
+    resource.set_sensitive_parameters(%i[acl_api_token secret_id])
+    expect(resource.parameter(:secret_id).sensitive).to be(true)
+  end
 end

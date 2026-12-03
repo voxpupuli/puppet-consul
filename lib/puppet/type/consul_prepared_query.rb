@@ -33,6 +33,13 @@ Puppet::Type.newtype(:consul_prepared_query) do
     defaultto 'anonymous'
   end
 
+  # acl_api_token is a parameter, so it never appears in diffs or reports.
+  # Drop it from the sensitive list to avoid the "Unable to mark as sensitive" warning.
+  def set_sensitive_parameters(sensitive_parameters) # rubocop:disable Naming/AccessorMethodName
+    sensitive_parameters.delete(:acl_api_token)
+    super
+  end
+
   newparam(:service_name) do
     desc 'Service name for the prepared query'
     validate do |value|

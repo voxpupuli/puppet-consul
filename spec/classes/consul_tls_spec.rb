@@ -96,4 +96,11 @@ describe 'consul' do
     it { is_expected.to contain_exec('reload consul service').with_command(sensitive("consul reload #{tls_options} -token=test-token")) }
     it { is_expected.to contain_exec('join consul wan').with_command(sensitive("consul join -wan #{tls_options} -token=test-token wan.example.test")) }
   end
+
+  context 'with a Sensitive ACL token' do
+    let(:params) { super().merge(acl_api_token: sensitive('test-token')) }
+
+    it { is_expected.to contain_exec('reload consul service').with_command(sensitive("consul reload #{tls_options} -token=test-token")) }
+    it { is_expected.to contain_exec('join consul wan').with_command(sensitive("consul join -wan #{tls_options} -token=test-token wan.example.test")) }
+  end
 end
