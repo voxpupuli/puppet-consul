@@ -1,13 +1,10 @@
 ---
 fixtures:
-  forge_modules:
-    hcl:
-      repo: avitacco/hcl
-      ref: 1.0.1
   repositories:
     apt: https://github.com/puppetlabs/puppetlabs-apt.git
     archive: https://github.com/voxpupuli/puppet-archive.git
     hashi_stack: https://github.com/voxpupuli/puppet-hashi_stack.git
+    hcl: https://github.com/avitacco/puppet-hcl.git
     stdlib: https://github.com/puppetlabs/puppetlabs-stdlib.git
     systemd: https://github.com/camptocamp/puppet-systemd.git
     yum: https://github.com/voxpupuli/puppet-yum.git
